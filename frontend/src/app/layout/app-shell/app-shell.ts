@@ -1,5 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth.store';
+import { NotificationsStore } from '../../features/notifications/data-access/notifications.store';
 import { Sidebar } from '../sidebar/sidebar';
 import { Topbar } from '../topbar/topbar';
 
@@ -16,10 +18,17 @@ import { Topbar } from '../topbar/topbar';
         [class.visible]="mobileMenuOpen()"
         (click)="mobileMenuOpen.set(false)"
       ></button>
-      <app-sidebar [mobileOpen]="mobileMenuOpen()" (mobileClose)="mobileMenuOpen.set(false)" />
+      <app-sidebar
+        [mobileOpen]="mobileMenuOpen()"
+        [isAdmin]="auth.user()?.role === 'ADMIN'"
+        (mobileClose)="mobileMenuOpen.set(false)"
+      />
       <div class="workspace">
         <app-topbar
           [menuOpen]="mobileMenuOpen()"
+          [user]="auth.user()"
+          [notificationCount]="notifications.unreadCount()"
+          [notificationError]="notifications.unreadCountError()"
           (menuToggle)="mobileMenuOpen.update((open) => !open)"
         />
         <main id="main-content" class="content" tabindex="-1">
@@ -107,6 +116,12 @@ import { Topbar } from '../topbar/topbar';
     }
   `,
 })
-export class AppShell {
+export class AppShell implements OnInit {
+  protected readonly auth = inject(AuthStore);
+  protected readonly notifications = inject(NotificationsStore);
   protected readonly mobileMenuOpen = signal(false);
+
+  ngOnInit(): void {
+    void this.notifications.loadUnreadCount();
+  }
 }

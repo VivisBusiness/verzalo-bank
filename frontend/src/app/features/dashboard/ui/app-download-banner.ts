@@ -14,12 +14,20 @@ import { AppDownloadBannerModel } from '../models/dashboard-widgets.model';
         <h2>{{ banner().title }}</h2>
         <p>{{ banner().description }}</p>
         <div class="stores">
-          <a [href]="banner().appStoreUrl" [attr.aria-label]="banner().appStoreLabel"
-            > App Store</a
-          >
-          <a [href]="banner().playStoreUrl" [attr.aria-label]="banner().playStoreLabel"
-            >▶ Google Play</a
-          >
+          @if (availableStoreUrl(banner().appStoreUrl)) {
+            <a [href]="banner().appStoreUrl" [attr.aria-label]="banner().appStoreLabel"
+              > App Store</a
+            >
+          } @else {
+            <span>{{ banner().appStoreLabel }}</span>
+          }
+          @if (availableStoreUrl(banner().playStoreUrl)) {
+            <a [href]="banner().playStoreUrl" [attr.aria-label]="banner().playStoreLabel"
+              >▶ Google Play</a
+            >
+          } @else {
+            <span>{{ banner().playStoreLabel }}</span>
+          }
         </div>
       </div>
     </app-card>
@@ -84,7 +92,8 @@ import { AppDownloadBannerModel } from '../models/dashboard-widgets.model';
       margin-top: 16px;
     }
 
-    .stores a {
+    .stores a,
+    .stores span {
       min-height: 34px;
       display: inline-flex;
       align-items: center;
@@ -101,4 +110,8 @@ import { AppDownloadBannerModel } from '../models/dashboard-widgets.model';
 })
 export class AppDownloadBanner {
   readonly banner = input.required<AppDownloadBannerModel>();
+
+  protected availableStoreUrl(url: string): boolean {
+    return url.startsWith('https://');
+  }
 }

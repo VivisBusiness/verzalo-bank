@@ -1,17 +1,37 @@
 export type CurrencyCode = 'USD';
 
 export interface Money {
-  minorUnits: number;
+  amount: string;
   currency: CurrencyCode;
 }
 
 export function formatMoney(money: Money): string {
-  const absolute = Math.abs(money.minorUnits).toString();
-  const padded = absolute.padStart(3, '0');
-  const integer = padded.slice(0, -2).replace(/^0+(?=\d)/, '');
-  const fraction = padded.slice(-2);
+  const parsed = parseAmount(money.amount);
+  const integer = parsed.integer.replace(/^0+(?=\d)/, '');
   const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const sign = money.minorUnits < 0 ? '-' : '';
+  const sign = parsed.negative ? '-' : '';
   const prefix = money.currency === 'USD' ? '$ ' : '';
-  return `${sign}${prefix}${grouped}.${fraction}`;
+  return `${sign}${prefix}${grouped}.${parsed.fraction.padEnd(2, '0')}`;
+}
+
+export function moneyToMinorUnits(amount: string): bigint {
+  const parsed = parseAmount(amount);
+  const cents = BigInt(parsed.integer) * 100n + BigInt(parsed.fraction.padEnd(2, '0'));
+  return parsed.negative ? -cents : cents;
+}
+
+function parseAmount(amount: string): {
+  negative: boolean;
+  integer: string;
+  fraction: string;
+} {
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(amount);
+  if (!match) {
+    throw new RangeError('Money amount must be a decimal string with at most two fractional digits.');
+  }
+  return {
+    negative: match[1] === '-',
+    integer: match[2],
+    fraction: match[3] ?? '',
+  };
 }

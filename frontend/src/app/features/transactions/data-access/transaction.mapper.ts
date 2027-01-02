@@ -1,34 +1,31 @@
 import { TransactionKind, TransactionModel } from '../models/transaction.model';
-import { TransactionDto, TransactionKindDto } from './transaction.dto';
+import { formatDateTime } from '../../../shared/utils/dates';
+import { TransactionDto } from './transaction.dto';
 
-export function mapTransactionKind(kind: TransactionKindDto): TransactionKind {
-  switch (kind) {
-    case 'income':
-      return { kind, direction: 'credit' };
-    case 'expense':
-      return { kind, direction: 'debit' };
+export function mapTransactionKind(dto: TransactionDto): TransactionKind {
+  switch (dto.kind) {
     case 'transfer':
-      return { kind, direction: 'debit' };
+      return { kind: dto.kind, direction: dto.direction };
     case 'deposit':
-      return { kind, direction: 'credit' };
+      return { kind: dto.kind, direction: dto.direction };
     case 'payment':
-      return { kind, direction: 'debit' };
+      return { kind: dto.kind, direction: dto.direction };
+    case 'topup':
+      return { kind: dto.kind, direction: dto.direction };
   }
 }
 
 export function mapTransactionDto(dto: TransactionDto): TransactionModel {
-  const movement = mapTransactionKind(dto.kind);
+  const movement = mapTransactionKind(dto);
+  const amount = dto.amount.amount.replace(/^-/, '');
   return {
     id: dto.id,
     description: dto.description,
-    dateLabel: dto.dateLabel,
+    dateLabel: formatDateTime(dto.occurredAt),
     movement,
     amount: {
-      minorUnits:
-        movement.direction === 'credit'
-          ? Math.abs(dto.amountMinorUnits)
-          : -Math.abs(dto.amountMinorUnits),
-      currency: dto.currency,
+      amount: movement.direction === 'credit' ? amount : `-${amount}`,
+      currency: dto.amount.currency,
     },
   };
 }

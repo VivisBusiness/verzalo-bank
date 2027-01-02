@@ -1,8 +1,9 @@
 import { InjectionToken } from '@angular/core';
-import { TransactionDto } from './transaction.dto';
+import { TransactionDto, TransactionFilter } from './transaction.dto';
 
 export interface TransactionsRepository {
-  getRecentTransactions(): Promise<TransactionDto[]>;
+  getRecentTransactions(limit?: number): Promise<TransactionDto[]>;
+  getTransactions(filter: TransactionFilter): Promise<TransactionDto[]>;
 }
 
 export const TRANSACTIONS_REPOSITORY = new InjectionToken<TransactionsRepository>(

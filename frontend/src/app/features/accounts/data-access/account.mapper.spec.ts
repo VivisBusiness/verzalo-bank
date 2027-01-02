@@ -1,11 +1,10 @@
 import { mapAccountsDashboardDto } from './account.mapper';
 
 describe('mapAccountsDashboardDto', () => {
-  it('maps DTO money values to models without converting cents to float', () => {
+  it('maps exact decimal money strings without converting them to floating point', () => {
     const model = mapAccountsDashboardDto({
       summary: {
-        totalBalanceMinorUnits: 1245075,
-        currency: 'USD',
+        totalBalance: { amount: '12450.75', currency: 'USD' },
         changePercentage: 25,
         changeDirection: 'up',
       },
@@ -15,16 +14,15 @@ describe('mapAccountsDashboardDto', () => {
           name: 'Cuenta Corriente',
           maskedNumber: '**** 4587',
           kind: 'checking',
-          balanceMinorUnits: 725030,
-          currency: 'USD',
+          balance: { amount: '7250.30', currency: 'USD' },
         },
       ],
     });
 
     expect(model.summary.totalBalance).toEqual({
-      minorUnits: 1245075,
+      amount: '12450.75',
       currency: 'USD',
     });
-    expect(model.accounts[0].balance.minorUnits).toBe(725030);
+    expect(model.accounts[0].balance.amount).toBe('7250.30');
   });
 });

@@ -1,31 +1,32 @@
 import { mapTransactionDto } from './transaction.mapper';
 
 describe('mapTransactionDto', () => {
-  it('maps a debit transaction to a negative minor-unit amount', () => {
+  it('maps a debit transaction to a negative decimal amount', () => {
     const model = mapTransactionDto({
       id: 'tx-1',
       description: 'Transferencia',
-      dateLabel: '24 Nov',
+      occurredAt: '2026-11-24T09:15:00Z',
       kind: 'transfer',
-      amountMinorUnits: 25000,
-      currency: 'USD',
+      direction: 'debit',
+      amount: { amount: '250.00', currency: 'USD' },
     });
 
     expect(model.movement).toEqual({ kind: 'transfer', direction: 'debit' });
-    expect(model.amount.minorUnits).toBe(-25000);
+    expect(model.amount.amount).toBe('-250.00');
+    expect(model.dateLabel).toContain('24 nov');
   });
 
-  it('maps a credit transaction to a positive minor-unit amount', () => {
+  it('maps a credit transaction to a positive decimal amount', () => {
     const model = mapTransactionDto({
       id: 'tx-2',
       description: 'Depósito',
-      dateLabel: '23 Nov',
+      occurredAt: '2026-11-23T09:15:00Z',
       kind: 'deposit',
-      amountMinorUnits: 120000,
-      currency: 'USD',
+      direction: 'credit',
+      amount: { amount: '1200.00', currency: 'USD' },
     });
 
     expect(model.movement).toEqual({ kind: 'deposit', direction: 'credit' });
-    expect(model.amount.minorUnits).toBe(120000);
+    expect(model.amount.amount).toBe('1200.00');
   });
 });

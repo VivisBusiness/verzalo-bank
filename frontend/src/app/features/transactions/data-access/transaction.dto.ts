@@ -1,10 +1,26 @@
-export type TransactionKindDto = 'income' | 'expense' | 'transfer' | 'deposit' | 'payment';
+import { MoneyDto } from '../../../shared/data-access/money.dto';
 
-export interface TransactionDto {
-  id: string;
-  description: string;
-  dateLabel: string;
-  kind: TransactionKindDto;
-  amountMinorUnits: number;
-  currency: 'USD';
+export type TransactionDto =
+  | {
+      kind: 'deposit';
+      direction: 'credit';
+      id: string;
+      description: string;
+      occurredAt: string;
+      amount: MoneyDto;
+    }
+  | {
+      kind: 'transfer' | 'payment' | 'topup';
+      direction: 'debit';
+      id: string;
+      description: string;
+      occurredAt: string;
+      amount: MoneyDto;
+    };
+
+export interface TransactionFilter {
+  query: string;
+  kind: '' | 'transfer' | 'payment' | 'topup' | 'deposit';
+  from: string;
+  to: string;
 }

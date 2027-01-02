@@ -1,16 +1,15 @@
 import { SummaryPeriod } from '../models/financial-summary.model';
+import { MoneyDto } from '../../../shared/data-access/money.dto';
 
 export interface BalancePointDto {
-  label: string;
-  balanceMinorUnits: number;
-  currency: 'USD';
+  date: string;
+  balance: MoneyDto;
 }
 
 export interface FinancialSummaryDto {
   period: SummaryPeriod;
-  incomeMinorUnits: number;
-  expensesMinorUnits: number;
-  netBalanceMinorUnits: number;
-  currency: 'USD';
+  income: MoneyDto;
+  expenses: MoneyDto;
+  netBalance: MoneyDto;
   points: BalancePointDto[];
 }

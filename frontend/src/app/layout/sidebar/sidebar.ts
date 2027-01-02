@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon, IconName } from '../../shared/ui/icon/icon';
 
@@ -51,6 +51,12 @@ interface NavItem {
               <span class="nav-badge" [attr.aria-label]="item.badge + ' notificaciones'">
                 {{ item.badge }}
               </span>
+            }
+            @if (isAdmin()) {
+              <a class="nav-item" routerLink="/admin" routerLinkActive="active">
+                <app-icon name="settings" [size]="18" />
+                <span class="nav-label">Administración</span>
+              </a>
             }
           </a>
         }
@@ -296,8 +302,8 @@ interface NavItem {
 })
 export class Sidebar {
   readonly mobileOpen = input(false);
+  readonly isAdmin = input(false);
   readonly mobileClose = output<void>();
-  protected readonly isAdmin = signal(false);
 
   protected readonly primaryItems: NavItem[] = [
     { label: 'Inicio', path: '/dashboard', icon: 'home' },
