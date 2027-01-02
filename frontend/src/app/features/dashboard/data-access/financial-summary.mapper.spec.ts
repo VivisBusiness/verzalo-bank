@@ -1,22 +1,22 @@
 import { mapFinancialSummaryDto } from './financial-summary.mapper';
 
 describe('mapFinancialSummaryDto', () => {
-  it('maps all totals and chart values as integer minor units', () => {
+  it('maps exact API money strings and formats date labels', () => {
     const model = mapFinancialSummaryDto({
       period: '30d',
-      incomeMinorUnits: 875000,
-      expensesMinorUnits: 532000,
-      netBalanceMinorUnits: 343000,
-      currency: 'USD',
+      income: { amount: '8750.00', currency: 'USD' },
+      expenses: { amount: '5320.00', currency: 'USD' },
+      netBalance: { amount: '3430.00', currency: 'USD' },
       points: [
-        { label: '1 Nov', balanceMinorUnits: 690000, currency: 'USD' },
-        { label: '30 Nov', balanceMinorUnits: 1245075, currency: 'USD' },
+        { date: '2026-11-01T00:00:00Z', balance: { amount: '6900.00', currency: 'USD' } },
+        { date: '2026-11-30T00:00:00Z', balance: { amount: '12450.75', currency: 'USD' } },
       ],
     });
 
-    expect(model.income.minorUnits).toBe(875000);
-    expect(model.expenses.minorUnits).toBe(532000);
-    expect(model.netBalance.minorUnits).toBe(343000);
-    expect(model.points[1].balance.minorUnits).toBe(1245075);
+    expect(model.income.amount).toBe('8750.00');
+    expect(model.expenses.amount).toBe('5320.00');
+    expect(model.netBalance.amount).toBe('3430.00');
+    expect(model.points[1].balance.amount).toBe('12450.75');
+    expect(model.points[1].label).toContain('30 nov');
   });
 });

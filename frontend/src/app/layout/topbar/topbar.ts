@@ -1,10 +1,13 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth.store';
+import { AuthUser } from '../../core/auth/auth.models';
 import { Avatar } from '../../shared/ui/avatar/avatar';
 import { Icon } from '../../shared/ui/icon/icon';
 
 @Component({
   selector: 'app-topbar',
-  imports: [Avatar, Icon],
+  imports: [Avatar, Icon, RouterLink],
   template: `
     <header class="topbar">
       <button
@@ -18,30 +21,51 @@ import { Icon } from '../../shared/ui/icon/icon';
         <app-icon name="grid" [size]="20" />
       </button>
 
-      <button class="global-search" type="button" aria-label="Buscar movimientos y beneficiarios">
+      <div class="global-search" role="search">
         <app-icon name="search" [size]="18" />
-        <span>Buscar movimientos, beneficiarios...</span>
-        <kbd>⌘K</kbd>
-      </button>
+        <input
+          type="search"
+          aria-label="Buscar movimientos"
+          placeholder="Buscar movimientos..."
+          [value]="searchQuery()"
+          (input)="updateSearchQuery($event)"
+          (keydown.enter)="searchMovements()"
+        />
+        <button type="button" aria-label="Buscar movimientos" (click)="searchMovements()">
+          <kbd>Enter</kbd>
+        </button>
+      </div>
 
       <div class="actions">
-        <button class="icon-button" type="button" aria-label="3 notificaciones nuevas">
+        <a
+          class="icon-button"
+          routerLink="/notifications"
+          [attr.aria-label]="notificationCount() + ' notificaciones sin leer'"
+        >
           <app-icon name="bell" [size]="20" />
-          <span class="notification-count" aria-hidden="true">3</span>
-        </button>
+          @if (notificationCount() > 0) {
+            <span class="notification-count" aria-hidden="true">{{ notificationCount() }}</span>
+          }
+          @if (notificationError()) {
+            <span class="sr-only" role="status">{{ notificationError() }}</span>
+          }
+        </a>
 
         <details class="user-menu">
-          <summary aria-label="Abrir menú de Carlos Rodriguez">
-            <app-avatar name="Carlos Rodriguez" [size]="38" />
+          <summary [attr.aria-label]="'Abrir menú de ' + displayName()">
+            <app-avatar [name]="displayName()" [size]="38" />
             <span class="user-copy">
-              <strong>Carlos Rodriguez</strong>
-              <small>Cliente Premium</small>
+              <strong>{{ displayName() }}</strong>
+              <small>{{ user()?.canWrite ? 'Cliente' : 'Demo de solo lectura' }}</small>
             </span>
             <app-icon name="chevron-down" [size]="16" />
           </summary>
           <div class="menu-popover">
-            <button type="button">Mi perfil</button>
-            <button type="button">Cerrar sesión</button>
+            <a routerLink="/settings">Mi perfil</a>
+            <button type="button" [disabled]="signingOut()" (click)="logout()">Cerrar sesión</button>
+            @if (logoutError()) {
+              <p role="alert">{{ logoutError() }}</p>
+            }
           </div>
         </details>
       </div>
@@ -81,6 +105,29 @@ import { Icon } from '../../shared/ui/icon/icon';
       background: #edf3fa;
       text-align: left;
       cursor: pointer;
+      text-decoration: none;
+    }
+
+    .global-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--vb-text);
+      background: transparent;
+    }
+
+    .global-search input::placeholder {
+      color: var(--vb-text-muted);
+      opacity: 1;
+    }
+
+    .global-search button {
+      border: 0;
+      padding: 2px 6px;
+      color: var(--vb-text-muted);
+      background: transparent;
+      cursor: pointer;
     }
 
     kbd {
@@ -109,6 +156,7 @@ import { Icon } from '../../shared/ui/icon/icon';
       color: var(--vb-navy-800);
       background: transparent;
       cursor: pointer;
+      text-decoration: none;
     }
 
     .notification-count {
@@ -125,6 +173,15 @@ import { Icon } from '../../shared/ui/icon/icon';
       background: #ef4f5f;
       font-size: 9px;
       font-weight: 800;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
 
     .user-menu {
@@ -174,18 +231,32 @@ import { Icon } from '../../shared/ui/icon/icon';
       box-shadow: var(--vb-shadow-card);
     }
 
-    .menu-popover button {
+    .menu-popover button,
+    .menu-popover a {
       min-height: 40px;
+      display: flex;
+      align-items: center;
       border: 0;
       border-radius: 8px;
       padding: 0 10px;
+      color: var(--vb-text);
       background: transparent;
       text-align: left;
       cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
     }
 
-    .menu-popover button:hover {
+    .menu-popover button:hover,
+    .menu-popover a:hover {
       background: var(--vb-surface-muted);
+    }
+
+    .menu-popover p {
+      margin: 0;
+      padding: 6px 10px;
+      color: var(--vb-danger);
+      font-size: 12px;
     }
 
     @media (max-width: 720px) {
@@ -216,8 +287,7 @@ import { Icon } from '../../shared/ui/icon/icon';
         grid-template-columns: 20px 1fr;
       }
 
-      .global-search kbd,
-      .global-search span,
+      .global-search button,
       .user-copy {
         display: none;
       }
@@ -241,6 +311,45 @@ import { Icon } from '../../shared/ui/icon/icon';
   `,
 })
 export class Topbar {
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
   readonly menuOpen = input(false);
+  readonly user = input<AuthUser | null>(null);
+  readonly notificationCount = input(0);
+  readonly notificationError = input('');
   readonly menuToggle = output<void>();
+  protected readonly signingOut = signal(false);
+  protected readonly logoutError = signal('');
+  protected readonly searchQuery = signal('');
+
+  protected displayName(): string {
+    return this.user()?.name ?? 'Usuario';
+  }
+
+  protected updateSearchQuery(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.searchQuery.set(event.target.value);
+    }
+  }
+
+  protected searchMovements(): void {
+    const query = this.searchQuery().trim();
+    void this.router.navigate(['/movements'], {
+      queryParams: { query: query || null },
+    });
+  }
+
+  protected async logout(): Promise<void> {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    this.logoutError.set('');
+    try {
+      await this.auth.logout();
+      await this.router.navigateByUrl('/login');
+    } catch {
+      this.logoutError.set('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+    } finally {
+      this.signingOut.set(false);
+    }
+  }
 }

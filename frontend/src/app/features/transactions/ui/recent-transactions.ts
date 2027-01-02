@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Card } from '../../../shared/ui/card/card';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -8,14 +9,14 @@ import { TransactionRow } from './transaction-row';
 
 @Component({
   selector: 'app-recent-transactions',
-  imports: [Card, EmptyState, Icon, Skeleton, TransactionRow],
+  imports: [Card, EmptyState, Icon, Skeleton, TransactionRow, RouterLink],
   template: `
     <app-card [attr.aria-busy]="status() === 'loading'">
       <header>
         <h2>Movimientos recientes</h2>
-        <button type="button" class="text-action">
+        <a class="text-action" routerLink="/movements">
           Ver todos <app-icon name="arrow-right" [size]="16" />
-        </button>
+        </a>
       </header>
 
       @switch (status()) {
@@ -78,6 +79,7 @@ import { TransactionRow } from './transaction-row';
       gap: 4px;
       font-size: 12px;
       font-weight: 800;
+      text-decoration: none;
     }
 
     .transactions,

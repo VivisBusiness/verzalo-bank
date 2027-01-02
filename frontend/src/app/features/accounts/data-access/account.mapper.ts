@@ -7,19 +7,13 @@ export function mapAccountDto(dto: AccountDto): AccountModel {
     name: dto.name,
     maskedNumber: dto.maskedNumber,
     kind: dto.kind,
-    balance: {
-      minorUnits: dto.balanceMinorUnits,
-      currency: dto.currency,
-    },
+    balance: { ...dto.balance },
   };
 }
 
 export function mapAccountsSummaryDto(dto: AccountsSummaryDto): AccountsSummaryModel {
   return {
-    totalBalance: {
-      minorUnits: dto.totalBalanceMinorUnits,
-      currency: dto.currency,
-    },
+    totalBalance: { ...dto.totalBalance },
     changePercentage: dto.changePercentage,
     changeDirection: dto.changeDirection,
   };

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { formatMoney } from '../../../shared/utils/money';
+import { moneyToMinorUnits } from '../../../shared/utils/money';
 import { BalancePointModel } from '../models/financial-summary.model';
 
 @Component({
@@ -106,15 +107,15 @@ export class BalanceChart {
   protected readonly plottedPoints = computed(() => {
     const points = this.points();
     if (points.length === 0) return [];
-    const values = points.map((point) => point.balance.minorUnits);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const range = Math.max(max - min, 1);
+    const values = points.map((point) => moneyToMinorUnits(point.balance.amount));
+    const min = values.reduce((current, value) => (value < current ? value : current));
+    const max = values.reduce((current, value) => (value > current ? value : current));
+    const range = max - min || 1n;
     return points.map((point, index) => ({
       label: point.label,
       balance: point.balance,
       x: points.length === 1 ? 350 : (index * 700) / (points.length - 1),
-      y: 180 - ((point.balance.minorUnits - min) * 150) / range,
+      y: 180 - Number(((values[index] - min) * 15000n) / range) / 100,
     }));
   });
 

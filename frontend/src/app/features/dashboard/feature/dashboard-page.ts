@@ -38,7 +38,11 @@ import { SecurityStatus } from '../ui/security-status';
             <app-empty-state
               [title]="widgetsMessage()"
               description="Intenta cargar nuevamente los accesos."
-            />
+            >
+              <button class="retry-widgets" type="button" (click)="widgetsStore.load()">
+                Reintentar
+              </button>
+            </app-empty-state>
           }
           @case ('success') {
             @if (widgets(); as widgets) {
@@ -138,6 +142,17 @@ import { SecurityStatus } from '../ui/security-status';
       align-content: start;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
+    }
+
+    .retry-widgets {
+      min-height: 40px;
+      border: 1px solid var(--vb-border);
+      border-radius: 8px;
+      padding: 0 12px;
+      color: var(--vb-navy-800);
+      background: var(--vb-surface);
+      font-weight: 700;
+      cursor: pointer;
     }
 
     @media (max-width: 900px) {

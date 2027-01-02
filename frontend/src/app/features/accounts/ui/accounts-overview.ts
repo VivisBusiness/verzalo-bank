@@ -1,4 +1,5 @@
 import { Component, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Card } from '../../../shared/ui/card/card';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../../shared/ui/icon/icon';
@@ -9,14 +10,14 @@ import { AccountRow } from './account-row';
 
 @Component({
   selector: 'app-accounts-overview',
-  imports: [Card, EmptyState, Icon, Skeleton, AccountRow],
+  imports: [Card, EmptyState, Icon, Skeleton, AccountRow, RouterLink],
   template: `
     <app-card [attr.aria-busy]="status() === 'loading'">
       <header>
         <h2>Mis cuentas</h2>
-        <button type="button" class="text-action">
+        <a class="text-action" routerLink="/accounts">
           Ver todas <app-icon name="arrow-right" [size]="16" />
-        </button>
+        </a>
       </header>
 
       @switch (status()) {
@@ -65,9 +66,9 @@ import { AccountRow } from './account-row';
               <app-account-row [account]="account" [hidden]="hidden()" />
             }
           </div>
-          <button class="detail-action" type="button">
+          <a class="detail-action" routerLink="/accounts">
             Ver detalle <app-icon name="arrow-right" [size]="16" />
-          </button>
+          </a>
         }
       }
     </app-card>
@@ -100,6 +101,7 @@ import { AccountRow } from './account-row';
       border: 0;
       color: var(--vb-navy-800);
       background: transparent;
+      text-decoration: none;
     }
 
     .text-action {

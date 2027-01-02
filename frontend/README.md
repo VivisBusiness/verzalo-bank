@@ -1,30 +1,50 @@
 # Verzalo Bank — Frontend
 
-A responsive banking dashboard built with Angular 22, strict TypeScript, and standalone
-components. The interface includes mobile-friendly navigation, an accessible financial
-summary chart, accounts, recent transactions, beneficiaries, and security and app
-download widgets.
-
-The current data is for demonstration purposes and is provided through replaceable mock
-repositories. There is no API integration or real transfer or payment functionality;
-those routes display placeholder screens.
+Responsive banking dashboard built with Angular 22 and strict TypeScript. The
+dashboard and account, transaction, beneficiary, notification, profile, and
+simulated-operation screens load user-specific data from the Spring API.
 
 ## Requirements
 
-- Node.js compatible with Angular CLI 22.
-- npm 11 (declared in `package.json`).
+- Node.js compatible with Angular CLI 22
+- npm 11
+- The backend and PostgreSQL running for authenticated data
 
-## Install and run
+## Run locally
 
-From this directory (`frontend`):
+1. Start the API and PostgreSQL from `backend/`:
 
-```bash
-npm install
-npm start
-```
+   ```powershell
+   $env:DB_PASSWORD = "choose-a-local-password"
+   docker compose up --build
+   ```
 
-Open <http://localhost:4200/>. The development server reloads the application when
-source files change.
+2. From `frontend/`, install dependencies and start Angular:
+
+   ```powershell
+   npm install
+   npm start
+   ```
+
+3. Open <http://localhost:4200/>. Register a customer account or choose
+   **Entrar como demo**. The Angular development server proxies `/api` and
+   `/actuator` to `http://localhost:8080`.
+
+Registered accounts receive a virtual USD 10,000,000.00 current-account balance.
+The demo account is read-only: it can view, search, filter, and export data, but
+all financial and profile writes are disabled and rejected by the API.
+Transfers, service payments, and mobile top-ups are simulated and persisted in
+the local database; no external bank or payment provider is contacted.
+
+## Deploy
+
+`render.yaml` provisions the API from `backend/Dockerfile`. In Render, set
+`DATABASE_URL` to the Neon JDBC URL (include `?sslmode=require`) and configure
+`DB_USERNAME` and `DB_PASSWORD` as environment variables.
+
+Deploy `frontend/` as the Vercel project root and set `BACKEND_API_URL` to the
+Render API origin without a trailing slash. `vercel.json` sends `/api/*` to that
+origin while keeping browser requests same-origin for session and CSRF cookies.
 
 ## Available scripts
 
@@ -33,80 +53,47 @@ source files change.
 | `npm start`                 | Starts Angular in development mode.                      |
 | `npm run build`             | Creates a production build in `dist/frontend/`.          |
 | `npm run watch`             | Continuously builds using the development configuration. |
-| `npm test -- --watch=false` | Runs the Vitest unit tests once.                         |
+| `npm test -- --watch=false` | Runs the unit tests once.                                 |
 | `npm run lint`              | Lints TypeScript and Angular templates with ESLint.      |
-| `npm run e2e`               | Runs the end-to-end tests with Playwright.               |
+| `npm run e2e`               | Runs the Playwright end-to-end tests.                     |
 
 For the first e2e run, install Chromium:
 
-```bash
+```powershell
 npx playwright install chromium
 npm run e2e
 ```
 
-Playwright automatically starts the local Angular server if one is not already
-available.
-
 ## Code organization
 
 ```text
-src/
-├── app/
-│   ├── app.config.ts               # Application configuration and initialization
-│   ├── app.routes.ts               # Routes, lazy loading, and mock providers
-│   ├── features/
-│   │   ├── accounts/
-│   │   │   ├── data-access/        # Account DTOs, mapper, repository, and store
-│   │   │   ├── models/             # Account and summary models
-│   │   │   └── ui/                 # Account presentation components
-│   │   ├── dashboard/
-│   │   │   ├── data-access/        # Data, mappers, repositories, and stores
-│   │   │   ├── feature/            # DashboardPage and widget composition
-│   │   │   ├── models/             # Summary and widget models
-│   │   │   └── ui/                 # Hero, chart, actions, and widgets
-│   │   └── transactions/
-│   │       ├── data-access/        # Transaction DTOs, mapper, repository, and store
-│   │       ├── models/             # Discriminated transaction model
-│   │       └── ui/                 # Transaction list and rows
-│   ├── layout/
-│   │   ├── app-shell/              # Shared layout and mobile drawer
-│   │   ├── sidebar/                # Side navigation
-│   │   └── topbar/                 # Search, notifications, and user menu
-│   └── shared/
-│       ├── ui/                     # Avatar, button, card, icon, skeleton, etc.
-│       └── utils/                  # Currency formatting and money types
-├── styles.scss                     # Global design tokens and styles
-└── index.html                      # Root document (Spanish locale)
-
-e2e/                                # Playwright user flows
-docs/adr/                           # Architecture decision records (ADRs)
+src/app/
+├── core/auth/                 # Session API, signal store, and route guards
+├── features/
+│   ├── accounts/              # Account DTO, API adapter, mapper, and views
+│   ├── auth/                  # Registration, login, and demo entry
+│   ├── beneficiaries/         # Beneficiary API, store, and CRUD screen
+│   ├── dashboard/             # Dashboard API adapters, stores, and widgets
+│   ├── notifications/         # Notification API, unread count, and screen
+│   ├── profile/               # Profile and security screens
+│   └── transactions/          # Transaction filters and simulated operations
+├── layout/                    # App shell, sidebar, and topbar
+└── shared/                    # UI primitives, DTO types, and utilities
 ```
 
-Each feature keeps its DTOs and mappers in `data-access`; presentational components
-receive models rather than DTOs. Repositories are provided through `InjectionToken`,
-so mock implementations can be replaced with API adapters.
-
-Amounts are represented as integer minor units with an associated currency. Demo
-balances and totals are supplied by the mock repositories; the interface does not
-calculate financial totals.
+Feature API adapters are connected through repository injection tokens. Backend
+DTOs are mapped to UI models before they reach presentational components.
+Amounts stay decimal strings; the chart converts exact integer minor units to
+pixel coordinates with `BigInt`, without floating-point money arithmetic.
 
 ## Build and quality checks
 
-```bash
+```powershell
 npm run build
 npm run lint
 npm test -- --watch=false
 npm run e2e
 ```
 
-The production build enforces the budgets configured in `angular.json`. Key design and
-architecture decisions are recorded in `docs/adr/`.
-
-## Code generation
-
-Use Angular CLI through npm:
-
-```bash
-npm run ng -- generate component component-name
-npm run ng -- generate --help
-```
+The production build enforces the budgets configured in `angular.json`.
+Architecture decisions are recorded in `docs/adr/`.

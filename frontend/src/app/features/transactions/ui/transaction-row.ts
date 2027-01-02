@@ -80,17 +80,16 @@ export class TransactionRow {
 
   protected iconName(): 'send' | 'card' | 'phone' | 'transfer' {
     const kind = this.transaction().movement.kind;
-    if (kind === 'deposit' || kind === 'income') return 'card';
+    if (kind === 'deposit') return 'card';
     if (kind === 'payment') return 'phone';
     if (kind === 'transfer') return 'send';
     return 'transfer';
   }
 
   protected signedAmount(): string {
-    const amount = this.transaction().amount;
-    const formatted = formatMoney(amount);
-    return amount.minorUnits >= 0
-      ? `+ ${formatted}`
-      : `- ${formatMoney({ ...amount, minorUnits: -amount.minorUnits })}`;
+    const transaction = this.transaction();
+    const amount = transaction.amount.amount.replace(/^-/, '');
+    const formatted = formatMoney({ ...transaction.amount, amount });
+    return transaction.movement.direction === 'credit' ? `+ ${formatted}` : `- ${formatted}`;
   }
 }

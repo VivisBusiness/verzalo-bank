@@ -16,15 +16,19 @@ import { BeneficiaryModel } from '../models/dashboard-widgets.model';
       </header>
       <div class="beneficiaries">
         @for (beneficiary of beneficiaries(); track beneficiary.id) {
-          <button type="button" [attr.aria-label]="'Transferir a ' + beneficiary.name">
+          <a
+            [routerLink]="['/transfers']"
+            [queryParams]="{ beneficiaryId: beneficiary.id }"
+            [attr.aria-label]="'Transferir a ' + beneficiary.name"
+          >
             <app-avatar [name]="beneficiary.name" [size]="44" />
             <span>{{ beneficiary.name }}</span>
-          </button>
+          </a>
         }
-        <button type="button" aria-label="Agregar beneficiario" class="add">
+        <a routerLink="/beneficiaries" aria-label="Agregar beneficiario" class="add">
           <span class="plus" aria-hidden="true"><app-icon name="plus" [size]="20" /></span>
           <span>Agregar</span>
-        </button>
+        </a>
       </div>
     </app-card>
   `,
@@ -62,7 +66,8 @@ import { BeneficiaryModel } from '../models/dashboard-widgets.model';
       margin-top: 18px;
     }
 
-    button {
+    button,
+    .beneficiaries a {
       min-width: 0;
       display: grid;
       justify-items: center;
@@ -72,9 +77,11 @@ import { BeneficiaryModel } from '../models/dashboard-widgets.model';
       background: transparent;
       cursor: pointer;
       font-size: 11px;
+      text-decoration: none;
     }
 
-    button span:last-child {
+    button span:last-child,
+    .beneficiaries a span:last-child {
       max-width: 80px;
       line-height: 1.15;
       text-align: center;

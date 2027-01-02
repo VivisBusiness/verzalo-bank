@@ -1,15 +1,15 @@
+import { MoneyDto } from '../../../shared/data-access/money.dto';
+
 export interface AccountDto {
   id: string;
   name: string;
   maskedNumber: string;
   kind: 'checking' | 'savings';
-  balanceMinorUnits: number;
-  currency: 'USD';
+  balance: MoneyDto;
 }
 
 export interface AccountsSummaryDto {
-  totalBalanceMinorUnits: number;
-  currency: 'USD';
+  totalBalance: MoneyDto;
   changePercentage: number;
   changeDirection: 'up' | 'down';
 }

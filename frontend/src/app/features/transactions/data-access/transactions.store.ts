@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { TransactionModel } from '../models/transaction.model';
 import { mapTransactionDto } from './transaction.mapper';
+import { TransactionDto, TransactionFilter } from './transaction.dto';
 import { TRANSACTIONS_REPOSITORY } from './transactions.repository';
 
 export type TransactionsState =
@@ -18,9 +19,17 @@ export class TransactionsStore {
   });
 
   async load(): Promise<void> {
+    await this.loadRequest(() => this.repository.getRecentTransactions());
+  }
+
+  async loadFiltered(filter: TransactionFilter): Promise<void> {
+    await this.loadRequest(() => this.repository.getTransactions(filter));
+  }
+
+  private async loadRequest(request: () => Promise<TransactionDto[]>): Promise<void> {
     this.state.set({ status: 'loading', transactions: [] });
     try {
-      const dto = await this.repository.getRecentTransactions();
+      const dto = await request();
       const transactions = dto.map(mapTransactionDto);
       if (transactions.length === 0) {
         this.state.set({ status: 'empty', transactions: [] });
